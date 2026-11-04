@@ -215,6 +215,7 @@ else
   echo "/n/nOS type not recognised form uname ls not setup correctly"
 fi
 alias lt="tree -L 1"
+alias links="ls -l | grep -- ' -> '"
 
 
 # Local AI setups
