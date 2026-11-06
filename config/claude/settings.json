@@ -4,10 +4,6 @@
   },
   "permissions": {
     "allow": [
-      "Search(*)",
-      "Search(pattern:*)",
-      "Search(pattern:*, include:*)",
-      "Read(*)",
       "mcp__brain__read_text",
       "mcp__brain__list",
       "mcp__brain__grep",
