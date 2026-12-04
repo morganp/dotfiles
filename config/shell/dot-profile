@@ -73,6 +73,21 @@ alias vim="vim -X"
 alias n="nedit"
 alias h='history'
 
+# True when an ancestor process is herdr. `su -` and other login shells wipe
+# the HERDR_* environment, but the process tree still shows the pane parent.
+_dotfiles_in_herdr() {
+  [ -n "${HERDR_ENV:-}${HERDR_PANE_ID:-}" ] && return 0
+  [ "${TERM_PROGRAM:-}" = "herdr" ] && return 0
+  [ -r /proc/self/stat ] || return 1
+  local pid=$$ name
+  while [ "${pid:-0}" -gt 1 ]; do
+    read -r name < "/proc/$pid/comm" 2>/dev/null || return 1
+    [ "$name" = "herdr" ] && return 0
+    pid="$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null)"
+  done
+  return 1
+}
+
 # Start Herdr only from a real terminal, never from inside another multiplexer.
 # Keep this helper shell-neutral because both bash and zsh source this file.
 _dotfiles_autostart_herdr() {
@@ -80,9 +95,7 @@ _dotfiles_autostart_herdr() {
   [ -z "${NO_HERDR:-}" ] || return
   [ -z "${STY:-}" ] || return
   [ -z "${TMUX:-}" ] || return
-  [ -z "${HERDR_ENV:-}" ] || return
-  [ -z "${HERDR_PANE_ID:-}" ] || return
-  [ "${TERM_PROGRAM:-}" != "herdr" ] || return
+  _dotfiles_in_herdr && return
 
   # Ignore the shell wrapper below and locate the real executable.
   local herdr_bin
@@ -141,7 +154,7 @@ herdr() {
 
   # Herdr CLI subcommands are useful from managed panes; only a bare invocation
   # would try to attach a Herdr client inside Herdr itself.
-  if [ -n "${HERDR_ENV:-}${HERDR_PANE_ID:-}" ] && [ "$#" -eq 0 ]; then
+  if [ "$#" -eq 0 ] && _dotfiles_in_herdr; then
     echo "Refusing to start Herdr inside Herdr." >&2
     return 1
   fi
