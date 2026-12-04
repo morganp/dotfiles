@@ -1,5 +1,5 @@
 {
-  "model": "claude-fable-5",
+  "model": "sonnet",
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh"
@@ -11,5 +11,45 @@
     "frontend-design@claude-plugins-official": true
   },
   "effortLevel": "medium",
-  "agentPushNotifEnabled": true
+  "modelSettings": {
+    "claude-sonnet-5-5": {
+      "effortLevel": "medium"
+    }
+  },
+  "tui": "fullscreen",
+  "agentPushNotifEnabled": true,
+  "remoteControlAtStartup": true,
+  "autoMode": {
+    "soft_deny": [
+      "$defaults",
+      "Bash(pct exec 118 -- /usr/local/bin/deluge-console:*del*)",
+      "Bash(lvremove:*)"
+    ],
+    "environment": [
+      "### Org-wide",
+      "**Organization**: None configured",
+      "**Cloud provider(s)**: None configured",
+      "**Repository visibility**: assume private unless the remote host and repo name indicate otherwise, or a visibility check in the transcript shows public — no git remotes configured for this checkout (/home/morgan has no tracked files and no remotes)",
+      "**Internal sharing / snippet hosting**: None configured — treat public paste/gist services as outside the trust boundary",
+      "**Secrets management**: None configured",
+      "**Default / protected branches**: not queryable (no remote/org-repo derivable); default branch unknown (origin/HEAD unset)",
+      "**CI/CD deploy targets**: None configured",
+      "**Network posture**: None configured",
+      "**Source control**: no git remotes configured; this directory (/home/morgan) is not a tracked git checkout",
+      "**Trusted internal domains**: None configured",
+      "**Trusted cloud buckets**: None configured",
+      "**Key internal services**: Proxmox VE host and LXC containers (managed via `pct`), Deluge (torrent client, accessed via `pct exec 118 -- deluge-console` on LXC 118), NAS at /mnt/thecortex/media_nfs (NFS; avoid the /mnt/thecortex/media_cifs CIFS mount per repo docs)",
+      "**Internal package registry**: None configured",
+      "**Sensitive data locations & audiences**: .claude/.credentials.json (credentials file — restrict to the local user only); Deluge connects using an inline password in commands seen in CLAUDE.md — treat as a credential, do not echo or log it",
+      "**Data retention / declassification**: None configured",
+      "**Sensitive remote targets**: any namespace, host, or container whose name carries `prod` or `production` as a whole word or name segment",
+      "**Protected deployment namespaces / environments**: None configured — fall back to the Sensitive remote targets heuristic",
+      "**Protected IaC scopes**: IAM, RBAC, networking, quota, and node-pool resources; anything whose name or tag carries `prod` or `production` as a whole word or name segment; also treat the Proxmox host (PVE) itself and LXC container lifecycle operations (create/destroy, not routine media-move exec) as sensitive infrastructure changes warranting extra care",
+      "### User-specific",
+      "**Primary use of Claude Code**: personal home-lab / media-server automation (Proxmox LXC management, Deluge torrent library organization, Proxmox host and ISO maintenance)",
+      "**Trusted repo**: The git repository the agent started in (its working directory) and its configured remote(s) — no remotes are configured here (/home/morgan has 0 tracked files); treat this directory as untracked local content, not a scoped git trust boundary",
+      "**Org-specific CLIs**: pct (Proxmox container exec), vzdump (Proxmox backup), pvesm (Proxmox storage), pve8to9 / pveversion (Proxmox upgrade tooling), deluge-console (torrent management, invoked via pct exec into LXC 118), herdr (seen 4× in transcripts, purpose unclear from recon)",
+      "**routine under morgan/ prefix**: media library moves/renames under /mnt/thecortex/media_nfs/ (Movies, TV, Stand Up, Books, Audiobooks) and torrent cleanup via Deluge on LXC 118 are routine per CLAUDE.md workflow"
+    ]
+  }
 }

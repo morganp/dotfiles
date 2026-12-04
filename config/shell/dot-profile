@@ -81,6 +81,8 @@ _dotfiles_autostart_herdr() {
   [ -z "${STY:-}" ] || return
   [ -z "${TMUX:-}" ] || return
   [ -z "${HERDR_ENV:-}" ] || return
+  [ -z "${HERDR_PANE_ID:-}" ] || return
+  [ "${TERM_PROGRAM:-}" != "herdr" ] || return
 
   # Ignore the shell wrapper below and locate the real executable.
   local herdr_bin
@@ -139,7 +141,7 @@ herdr() {
 
   # Herdr CLI subcommands are useful from managed panes; only a bare invocation
   # would try to attach a Herdr client inside Herdr itself.
-  if [ -n "${HERDR_ENV:-}" ] && [ "$#" -eq 0 ]; then
+  if [ -n "${HERDR_ENV:-}${HERDR_PANE_ID:-}" ] && [ "$#" -eq 0 ]; then
     echo "Refusing to start Herdr inside Herdr." >&2
     return 1
   fi
