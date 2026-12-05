@@ -2,12 +2,8 @@
 
 Personal preferences. Applies to every project.
 
-## Delegate to agents
-Use specialized subagents; keep the main thread for coordination.
-- Search / research: `Explore` agent (filesystem or web).
-- Coding / refactoring: a coding subagent, not the main context.
-- Planning: `Plan` agent before executing complex tasks.
-Sub-agents report findings back, then exit, keeping the main conversation focused.
+## Delegation
+Delegate when work splits into separable pieces, such as independent research paths or broad searches whose raw output would flood the main context. Hand off a narrow brief and expect a compact result back. Do small or tightly coupled edits directly.
 
 ## Style
 Do not use em dashes in comments or generated text.
