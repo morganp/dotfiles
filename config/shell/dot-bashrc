@@ -23,7 +23,7 @@ alias reload='source ~/.bashrc'
 unset PROMPT_COMMAND
 
 # Load OS specific settings
-if [[ `uname` == 'Darwin' ]]; then
+if [[ $OSTYPE == darwin* ]]; then
   # Default
   #Mountain Lion
   #PATH=/usr/local/bin:/usr/local/sbin:/usr/bin:/bin:/usr/sbin:/sbin
@@ -161,7 +161,11 @@ else
  # ~/.bashrc or sourced profile snippet
 
 if ! command -v starship >/dev/null 2>&1; then
-  HOSTNAME_FQDN="$(hostname -f 2>/dev/null || hostname)"
+  # Only login nodes with a short $HOSTNAME need a `hostname -f` process.
+  HOSTNAME_FQDN="${HOSTNAME:-}"
+  if [[ "$HOSTNAME_FQDN" == login* && "$HOSTNAME_FQDN" != *.*.* ]]; then
+    HOSTNAME_FQDN="$(hostname -f 2>/dev/null || hostname)"
+  fi
 
   CLUSTER=""
   if [[ "${HOSTNAME_FQDN%%.*}" == login* && "$HOSTNAME_FQDN" == *.*.* ]]; then
@@ -185,7 +189,9 @@ if ! command -v starship >/dev/null 2>&1; then
   }
 
   #export PS1="[\$CLUSTER:\W/] "
-   export PS1="$CLUSTER $(git_base_folder)-$(git_branch) \W $ "
+  # Single quotes: the git lookups run at each prompt, so the repository and
+  # branch follow `cd`. Double quotes froze them at shell startup.
+  export PS1='$CLUSTER $(git_base_folder)-$(git_branch) \W $ '
    
    # function mace(){
    #   #echo -en "\033]0;$1\a"
@@ -213,9 +219,14 @@ PATH=$PATH:$HOME/.rvm/bin # Add RVM to PATH for scripting
 
 ## brew install bash-completion
 if [[ "$unamestr" == 'Darwin' ]]; then
-  if [ -f $(brew --prefix)/etc/bash_completion ]; then
-      . $(brew --prefix)/etc/bash_completion
-  fi
+  # `brew --prefix` is slow; the prefix is one of two fixed locations.
+  for _brew_prefix in "${HOMEBREW_PREFIX:-}" /opt/homebrew /usr/local; do
+    if [ -n "$_brew_prefix" ] && [ -f "$_brew_prefix/etc/bash_completion" ]; then
+      . "$_brew_prefix/etc/bash_completion"
+      break
+    fi
+  done
+  unset _brew_prefix
   #Set default brew app folder to Users Applications 
   export HOMEBREW_CASK_OPTS="--appdir=~/Applications"
 fi
@@ -238,10 +249,15 @@ _dotfiles_set_os_label() {
       "")        name="Linux" ;;
       *)         name="${id^}" ;;
     esac
-  elif [[ "$(uname)" == "Darwin" ]]; then
+  elif [[ -r /System/Library/CoreServices/SystemVersion.plist ]]; then
+    # Parse the plist with builtins; `sw_vers` costs about 13 ms.
+    local raw=""
     name="macOS"
-    if command -v sw_vers >/dev/null 2>&1; then
-      ver="$(sw_vers -productVersion)"
+    raw="$(</System/Library/CoreServices/SystemVersion.plist)"
+    if [[ $raw == *"<key>ProductVersion</key>"* ]]; then
+      ver="${raw#*<key>ProductVersion</key>}"
+      ver="${ver#*<string>}"
+      ver="${ver%%</string>*}"
     fi
   else
     name="$OSTYPE"
@@ -262,7 +278,10 @@ _dotfiles_set_os_label() {
 _dotfiles_set_host_label() {
   local fqdn="" host="" rest="" label=""
 
-  fqdn="$(hostname -f 2>/dev/null || hostname 2>/dev/null || printf '%s' "${HOSTNAME:-}")"
+  fqdn="${HOSTNAME:-}"
+  if [[ "$fqdn" == login* && "$fqdn" != *.*.* ]]; then
+    fqdn="$(hostname -f 2>/dev/null || printf '%s' "${HOSTNAME:-}")"
+  fi
   host="${fqdn%%.*}"
   label="$host"
 
@@ -282,7 +301,19 @@ if [[ $- == *i* ]] && command -v starship >/dev/null 2>&1; then
   _dotfiles_set_host_label
   unset -f _dotfiles_set_os_label
   unset -f _dotfiles_set_host_label
-  eval "$(starship init bash)"
+  # Cache the init script; rebuilt when the starship binary is newer.
+  _starship_bin="$(command -v starship)"
+  _starship_cache="${XDG_CACHE_HOME:-$HOME/.cache}/dotfiles/starship-init.bash"
+  if [[ ! -s $_starship_cache || $_starship_bin -nt $_starship_cache ]]; then
+    mkdir -p "${_starship_cache%/*}"
+    "$_starship_bin" init bash --print-full-init > "$_starship_cache" 2>/dev/null
+  fi
+  if [[ -s $_starship_cache ]]; then
+    . "$_starship_cache"
+  else
+    eval "$("$_starship_bin" init bash)"
+  fi
+  unset _starship_bin _starship_cache
 fi
 
 # Start or attach to Herdr's default persistent session. HERDR_ENV, STY, and

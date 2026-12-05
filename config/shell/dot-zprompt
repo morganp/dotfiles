@@ -63,7 +63,12 @@ export DOTFILES_OS
 _dotfiles_set_host_label() {
   local fqdn="" host="" rest="" label=""
 
-  fqdn="$(hostname -f 2>/dev/null || hostname 2>/dev/null || printf '%s' "${HOST:-}")"
+  # $HOST is free. Only login nodes with a short $HOST need the full name, and
+  # `hostname -f` is a process that can block on DNS.
+  fqdn="${HOST:-}"
+  if [[ $fqdn == login* && $fqdn != *.*.* ]]; then
+    fqdn="$(hostname -f 2>/dev/null || printf '%s' "${HOST:-}")"
+  fi
   host="${fqdn%%.*}"
   label="$host"
 
@@ -79,7 +84,8 @@ unset -f _dotfiles_set_host_label
 export DOTFILES_HOST
 
 if [[ -o interactive ]] && (( $+commands[starship] )); then
-  eval "$(starship init zsh)"
+  # Cached: `starship init` costs a process launch at every startup.
+  _dotfiles_cached_source starship "$commands[starship]" init zsh --print-full-init
   # The right prompt carries transient detail about the command that just ran
   # (exit status, duration, clock). Erase it from earlier lines so scrollback
   # keeps only the commands and their output.

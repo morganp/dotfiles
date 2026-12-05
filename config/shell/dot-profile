@@ -235,7 +235,13 @@ alias icloud-download='ICLOUD_EMAIL="${ICLOUD_EMAIL:?set ICLOUD_EMAIL in ~/.env}
 
 
 #http://stackoverflow.com/questions/394230/detect-os-from-a-bash-script
-unamestr=`uname`
+# $OSTYPE is set by bash and zsh; only fall back to a `uname` process without it.
+case "${OSTYPE:-}" in
+  linux*)   unamestr=Linux ;;
+  darwin*)  unamestr=Darwin ;;
+  freebsd*) unamestr=FreeBSD ;;
+  *)        unamestr=`uname` ;;
+esac
 gnu=false
 bsd=false
 

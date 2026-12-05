@@ -77,12 +77,21 @@ fi
 # https://scottspence.com/posts/speeding-up-my-zsh-shell
 # Measured 2026-07-31: compinit saved ~12 ms gross (20.78 -> 8.89 ms);
 # including date/stat, median shell startup saved ~4 ms (103.60 -> 99.25 ms).
+# The age test is a glob qualifier (dump missing, or modified 24+ hours ago),
+# so it costs no date/stat processes and also works on Linux. The dump is
+# compiled so that sourcing it is quicker.
 autoload -Uz compinit
-if [[ "$(date +'%j')" != "$(stat -f '%Sm' -t '%j' ~/.zcompdump 2>/dev/null)" ]]; then
-  compinit
-else
-  compinit -C
-fi
+() {
+  local -a stale=( ~/.zcompdump(N.mh+23) )
+  if [[ ! -s ~/.zcompdump ]] || (( $#stale )); then
+    compinit
+    # compinit leaves an unchanged dump alone; touch it to restart the clock.
+    touch ~/.zcompdump
+  else
+    compinit -C
+  fi
+  [[ ~/.zcompdump.zwc -nt ~/.zcompdump ]] || zcompile ~/.zcompdump 2>/dev/null
+}
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' menu select
 

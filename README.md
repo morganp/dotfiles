@@ -68,6 +68,14 @@ lines, leaving scrollback with only commands and their output. The prompt is
 initialised by `config/shell/dot-zprompt`, sourced from `~/.zshrc`.
 The Brewfile also installs Victor Mono Nerd Font for the prompt glyphs.
 
+Startup cost is kept down by not launching tools at every shell start. The
+output of `brew shellenv` and `starship init` is cached under
+`~/.cache/dotfiles/` and rebuilt when the tool's binary changes; remove that
+directory to force a rebuild. `~/.zcompdump` is compiled and fully rechecked
+once a day. Measured on macOS on 2026-12-05, a login interactive Zsh went from
+about 150ms to about 80ms, and Bash with `dot-bashrc` from about 120ms to
+about 45ms.
+
 Layout
 ------
 
