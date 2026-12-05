@@ -4,45 +4,39 @@
 
 ```
 ~/.claude/
-├── README.md               # This file
-├── CLAUDE.md               # Global instructions loaded into every Claude Code session
-├── settings.json           # Main configuration (plugins, permissions, statusline, etc.)
+├── CLAUDE.md               # Global instructions (stowed from config/claude)
+├── statusline.sh           # Status line script (stowed)
+├── settings.json           # Linked by run_stow: settings.json on macOS, settings.linux.json elsewhere
+├── settings-qwen*.json     # Linked by run_stow; used by the claude-qwen aliases
+├── skills/                 # Symlink to config/shared/skillbook
+├── hooks/                  # Hook scripts installed by plugins; not tracked here
 ├── settings.local.json     # Local overrides (not synced)
-├── statusline.sh           # Custom status line script
-├── skills/                 # User-defined skills (invoked via /skill-name)
-├── plugins/                # Installed plugin cache and metadata
-├── projects/               # Per-project auto-memory files
-├── plans/                  # Plan files created during plan mode
-├── tasks/                  # Task tracking files
-├── history.jsonl           # Conversation history
-├── skills/                 # Skill definitions
-└── cache/                  # Internal cache (telemetry, stats, etc.)
+└── plugins/ projects/ ...  # Runtime state written by Claude Code
 ```
+
+`config/claude` also holds `settings-dspark.json`, `settings-ornith.json` and
+`settings-ornith-dspark.json`, settings for local-model aliases. `run_stow`
+does not link those.
 
 ## Skills
 
-Custom skills installed in `skills/`:
-
-| Skill | Description |
-|-------|-------------|
-| `annual-planner` | Generate annual planner PDFs optimised for eink devices (reMarkable, Boox, etc.) |
-| `fsm` | Generate Finite State Machine diagrams from natural language (Mermaid / Graphviz) |
-| `proxmox-community-script` | Scaffold scripts for the Proxmox VE Community Scripts project |
-| `verilog-lint` | Lint and validate Verilog/SystemVerilog using Verilator and Verible |
-| `wavedrom` | Generate WaveDrom timing diagrams (WaveJSON) from natural language |
-
-Invoke with `/skill-name` in any Claude Code session.
+Skills are not kept here. `~/.claude/skills` and `~/.codex/skills` both point at
+the shared skillbook submodule, `config/shared/skillbook`. Add or change skills
+there; see the repository `CLAUDE.md` for the rules.
 
 ## Plugins (settings.json)
 
-LSP plugins enabled under `enabledPlugins`. Each requires a language server installed separately:
+Enabled under `enabledPlugins`. The LSP plugins need a language server
+installed separately:
 
-| Plugin | Install Command |
-|--------|----------------|
+| Plugin | Needs |
+|--------|-------|
 | `clangd-lsp` | `brew install llvm` |
-| `swift-lsp` | Included with Xcode / Swift toolchain |
+| `swift-lsp` | Xcode or the Swift toolchain |
 | `pyright-lsp` | `npm install -g pyright` |
-| `skill-creator` | No external dependencies |
+| `skill-creator` | Nothing |
+| `frontend-design` | Nothing |
+| `caveman` | Nothing; from the `JuliusBrussee/caveman` marketplace |
 
 ## Status Line (statusline.sh)
 

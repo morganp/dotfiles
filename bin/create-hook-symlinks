@@ -1,5 +1,8 @@
 #!/bin/sh
 
+# Symlink, so the installed hook follows the tracked one. Works from any
+# directory inside the repo.
+repo_root=$(git rev-parse --show-toplevel) || exit 1
 echo "Linking git post-merge hook"
-ln hooks/post-merge .git/hooks/post-merge
+ln -sf "$repo_root/hooks/post-merge" "$(git rev-parse --absolute-git-dir)/hooks/post-merge"
 

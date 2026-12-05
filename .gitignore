@@ -17,6 +17,10 @@ config/starship/*private*.toml
 /config/.copilot/
 /config/swiftpm/
 /config/tmux/plugins/
+/config/.android/
+/config/homebrew/
+/config/vscode/User/profiles/*/globalStorage/
+*.bak
 /data/
 /state/
 

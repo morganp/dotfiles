@@ -5,8 +5,7 @@ alias mergepdfs="gs -dBATCH -dNOPAUSE -q -sDEVICE=pdfwrite -dPDFSETTINGS=/prepre
 alias claude-qwen='claude --setting-sources local,project --settings ~/.claude/settings-qwen.json --bare --tools "Read,Edit,Write,Bash"'
 alias claude-qwen3='claude --setting-sources local,project --settings ~/.claude/settings-qwen3.json --bare --tools "Read,Edit,Write,Bash"'
 
-#Setup Homebrew Path
-export PATH="/opt/homebrew/bin:$PATH"
+# Homebrew is put on PATH by `brew shellenv` in dot-zprofile.
 export PATH="$HOME/.local/bin:$PATH"
 
 # Used for user compiled binaries on Unix

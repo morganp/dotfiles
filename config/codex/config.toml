@@ -68,12 +68,6 @@ include_only = []
 # Experimental: run via user shell profile. Default: false
 experimental_use_profile = false
 
-################################################################################
-#  Safe commands (Not found in Docs - just github approved merge request)
-#  https://github.com/openai/codex/issues/380
-################################################################################
-safeCommands = ["find", "grep"]
-
 
 [model_providers.proxy]
 name     = "OpenAI"
