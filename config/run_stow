@@ -1,25 +1,61 @@
+#!/usr/bin/env bash
 # Run Stow Command to link config files
+set -eu
 
 dotfiles_dir="$HOME/dotfiles"
 
 cd "$dotfiles_dir/config"
+
+# Link $2 -> $1. A missing target or an existing symlink is linked silently.
+# A real file or directory is never replaced without asking: the prompt takes
+# y (back up and link), n (skip) or a (yes to this and every later one).
+# The original is moved to <target>.bak-<timestamp>. With no terminal, skip.
+replace_all=no
+link_with_backup() {
+    local src="$1" dst="$2" answer backup
+    if [ -L "$dst" ] || [ ! -e "$dst" ]; then
+        ln -sfn "$src" "$dst"
+        return
+    fi
+    echo "run_stow: WARNING: $dst is a real file or directory, not a symlink." >&2
+    echo "run_stow: linking it to $src moves the original to a .bak copy." >&2
+    if [ "$replace_all" != yes ]; then
+        if ! { : </dev/tty; } 2>/dev/null; then
+            echo "run_stow: no terminal to ask on, skipping $dst" >&2
+            return
+        fi
+        while :; do
+            printf 'Replace %s? [y]es / [n]o / [a]ll: ' "$dst" >/dev/tty
+            read -r answer </dev/tty || answer=n
+            case "$answer" in
+                y|Y|yes) break ;;
+                a|A|all) replace_all=yes; break ;;
+                n|N|no|'') echo "run_stow: skipped $dst" >&2; return ;;
+            esac
+        done
+    fi
+    backup="$dst.bak-$(date +%Y%m%d-%H%M%S)"
+    mv "$dst" "$backup"
+    ln -s "$src" "$dst"
+    echo "run_stow: backed up to $backup" >&2
+}
 #stow git --dotfiles -t ~/
-stow input --dotfiles -t ~/
-stow screen --dotfiles -t ~/
+stow input --dotfiles -t "$HOME"
+stow screen --dotfiles -t "$HOME"
 #stow tmux --dotfiles -t ~/ Obeys $XDG_CONFIG_HOME
-stow ctags --dotfiles -t ~/
+stow ctags --dotfiles -t "$HOME"
 
-mkdir -p $HOME/.config/git
-stow git  -t  $HOME/.config/git
+mkdir -p "$HOME/.config/git"
+stow git -t "$HOME/.config/git"
 
-mkdir -p $HOME/.config/ghostty
-stow ghostty  -t  $HOME/.config/ghostty
+mkdir -p "$HOME/.config/ghostty"
+stow ghostty -t "$HOME/.config/ghostty"
 
-mkdir -p $HOME/.config/karabiner
-stow karabiner  -t  $HOME/.config/karabiner
+mkdir -p "$HOME/.config/karabiner"
+stow karabiner -t "$HOME/.config/karabiner"
 
-mkdir -p $HOME/.config
-stow starship -t $HOME/.config
+mkdir -p "$HOME/.config"
+stow starship -t "$HOME/.config"
 
 # Install tmux-resurrect and tmux-continuum declared in tmux.conf. The installer
 # is idempotent, so rerunning the dotfiles setup also repairs missing plugins.
@@ -28,25 +64,21 @@ stow starship -t $HOME/.config
 # skillbook tracks main (branch set in .gitmodules); --remote always pulls latest, never a pin
 git -C "$dotfiles_dir" submodule update --remote --init config/shared/skillbook
 
-mkdir -p ~/.codex
-./codex/install_config.sh
-if [ -L "$HOME/.codex/skills" ] || [ ! -e "$HOME/.codex/skills" ]; then
-    ln -sfn "$HOME/dotfiles/config/shared/skillbook" "$HOME/.codex/skills"
-else
-    mv "$HOME/.codex/skills" "$HOME/.codex/skills.bak-before-shared-skillbook"
-    ln -s "$HOME/dotfiles/config/shared/skillbook" "$HOME/.codex/skills"
-fi
+mkdir -p "$HOME/.codex"
+# install_config.sh refuses to overwrite unmanaged edits; warn and keep linking.
+./codex/install_config.sh || echo "run_stow: codex config not regenerated (see message above)" >&2
+link_with_backup "$HOME/dotfiles/config/shared/skillbook" "$HOME/.codex/skills"
 
-mkdir -p ~/.claude
-stow claude --dotfiles -t ~/.claude/
+mkdir -p "$HOME/.claude"
+stow claude --dotfiles -t "$HOME/.claude"
 # settings.json is OS-specific and excluded from stow (see config/claude/.stow-local-ignore).
 # macOS keeps the full config (caveman hooks, swift-lsp); Linux uses an adapted variant
 # with no macOS-absolute hook paths and no skipDangerousMode.
 if [[ "$(uname)" == "Darwin" ]]; then
-  ln -sfn "$HOME/dotfiles/config/claude/settings.json"       "$HOME/.claude/settings.json"
+  link_with_backup "$HOME/dotfiles/config/claude/settings.json" "$HOME/.claude/settings.json"
 else
-  ln -sfn "$HOME/dotfiles/config/claude/settings.linux.json" "$HOME/.claude/settings.json"
+  link_with_backup "$HOME/dotfiles/config/claude/settings.linux.json" "$HOME/.claude/settings.json"
 fi
-ln -sfn "$HOME/dotfiles/config/claude/settings-qwen.json" "$HOME/.claude/settings-qwen.json"
-ln -sfn "$HOME/dotfiles/config/claude/settings-qwen3.json" "$HOME/.claude/settings-qwen3.json"
-ln -sfn "$HOME/dotfiles/config/shared/skillbook" "$HOME/.claude/skills"
+link_with_backup "$HOME/dotfiles/config/claude/settings-qwen.json" "$HOME/.claude/settings-qwen.json"
+link_with_backup "$HOME/dotfiles/config/claude/settings-qwen3.json" "$HOME/.claude/settings-qwen3.json"
+link_with_backup "$HOME/dotfiles/config/shared/skillbook" "$HOME/.claude/skills"
