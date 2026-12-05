@@ -23,34 +23,12 @@
   "hooks": {
     "SessionStart": [
       {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$HOME/.claude/hooks/caveman-activate.js\"",
-            "timeout": 5,
-            "statusMessage": "Loading caveman mode..."
-          }
-        ]
-      },
-      {
         "matcher": "^(startup|resume|clear|compact|fork)$",
         "hooks": [
           {
             "type": "command",
             "command": "bash \"$HOME/.claude/hooks/herdr-agent-state.sh\" session",
             "timeout": 10
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$HOME/.claude/hooks/caveman-mode-tracker.js\"",
-            "timeout": 5,
-            "statusMessage": "Tracking caveman mode..."
           }
         ]
       }
@@ -63,10 +41,10 @@
   "enabledPlugins": {
     "clangd-lsp@claude-plugins-official": true,
     "swift-lsp@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": false,
     "pyright-lsp@claude-plugins-official": true,
     "caveman@caveman": true,
-    "frontend-design@claude-plugins-official": true
+    "frontend-design@claude-plugins-official": false
   },
   "extraKnownMarketplaces": {
     "caveman": {
@@ -118,5 +96,19 @@
       "**Org-specific CLIs**: None configured",
       "routine under ~/dotfiles/ prefix: stow, git, and config regeneration operations (e.g. `config/run_stow`, `config/codex/install_config.sh`) are routine maintenance in this repo"
     ]
+  },
+  "skillOverrides": {
+    "proxmox-community-script": "off",
+    "AMBA": "off",
+    "TUI-Skills-Discovery": "off",
+    "annual-planner": "off",
+    "archify": "off",
+    "codex-yolo": "off",
+    "terminal-table-formatting": "off",
+    "confluence-forge-visual-editor": "off",
+    "vscode-visual-editor": "off",
+    "find-skills": "off",
+    "fsm-rtl-design": "off",
+    "verilog-lint": "off"
   }
 }
