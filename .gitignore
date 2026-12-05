@@ -25,5 +25,16 @@ config/starship/*private*.toml
 /config/herdr/*
 !/config/herdr/config.toml
 
+# Herdr app: same story as above. The GUI app used ~/.config/herdr-app, which is
+# now a symlink here. Keep hand-written settings, drop sockets, mods and caches.
+/config/herdr-app/*
+!/config/herdr-app/settings.json
+!/config/herdr-app/keys.json
+!/config/herdr-app/layouts/
+!/config/herdr-app/themes/
+# Own mods and the main-plus layout are developed in ~/code/herdr-app, not here.
+/config/herdr-app/layouts/main-plus.json
+/config/herdr-app/layouts/.state/
+
 # Stray XDG-ish dir some tools write to; holds gh/hosts.yml with an auth token.
 /configs/

@@ -96,6 +96,9 @@ _dotfiles_autostart_herdr() {
   [ -z "${STY:-}" ] || return
   [ -z "${TMUX:-}" ] || return
   _dotfiles_in_herdr && return
+  # The Herdr desktop app already manages its terminals; its panes set
+  # HC_TERMINAL_ID, so do not nest the Herdr TUI inside the GUI.
+  [ -z "${HC_TERMINAL_ID:-}" ] || return
 
   # Ignore the shell wrapper below and locate the real executable.
   local herdr_bin
@@ -194,6 +197,34 @@ mkcd() {
     return 2
   fi
   mkdir -p -- "$1" && cd -- "$1"
+}
+
+# tdf (terminal PDF viewer) cannot read iCloud placeholders: macOS refuses
+# the read with "Resource deadlock avoided" and tdf reports "MuPDF error ...
+# no objects found". Download any placeholder argument first, then run tdf.
+tdf() {
+  if [ "$(uname)" = "Darwin" ] && command -v brctl >/dev/null 2>&1; then
+    for _tdf_arg in "$@"; do
+      [ -f "$_tdf_arg" ] || continue
+      case "$(stat -f '%Sf' -- "$_tdf_arg" 2>/dev/null)" in
+        *dataless*) ;;
+        *) continue ;;
+      esac
+      echo "tdf: downloading from iCloud: $_tdf_arg" >&2
+      brctl download "$_tdf_arg" || return 1
+      _tdf_wait=0
+      while stat -f '%Sf' -- "$_tdf_arg" 2>/dev/null | grep -q dataless; do
+        if [ "$_tdf_wait" -ge 120 ]; then
+          echo "tdf: still not downloaded after 120s: $_tdf_arg" >&2
+          return 1
+        fi
+        sleep 1
+        _tdf_wait=$((_tdf_wait + 1))
+      done
+    done
+    unset _tdf_arg _tdf_wait
+  fi
+  command tdf "$@"
 }
 
 # Setting up icloud backup python script

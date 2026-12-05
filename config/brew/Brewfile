@@ -1,4 +1,6 @@
 tap "chipsalliance/verible"
+# Personal tap; casks need `brew trust morganp/tools` once.
+tap "morganp/tools"
 brew "stow"
 brew "gh"
 brew "neovim"
@@ -15,6 +17,8 @@ brew "universal-ctags"
 brew "karabiner-elements"
 # timg allows ghostty to use kitty protocol to show images in terminal
 brew "timg"
+# tdf: terminal PDF viewer, draws pages with the kitty protocol (works in Herdr, also over ssh)
+brew "tdf"
 
 # System info summary, and a quick way to print the terminal colour scheme:
 # the palette blocks at the end of the output show all 16 ANSI colours as the
@@ -33,6 +37,9 @@ brew "herdr"
 brew "rust"
 
 cask "ghostty"
+# Herdr desktop app fork with browser panes (WebKit), from morganp/herdr-app.
+# Replaces the official cask "herdr-app"; the two conflict.
+cask "herdr-app-browser"
 cask "copilot-cli"
 cask "drawio"
 cask "gitx"
