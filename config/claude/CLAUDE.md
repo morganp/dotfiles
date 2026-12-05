@@ -11,7 +11,7 @@ Do not use em dashes in comments or generated text.
 ## OpenSCAD
 When creating reusable OpenSCAD shapes, add them to the shared library:
 - Repo: https://github.com/morganp/OpenSCAD_interesting_shapes
-- Local source: `~/Library/Mobile Documents/com~apple~CloudDocs/Documents (home)/3DPrinter/library/interesting-shapes/`
+- Local source: `~/Code/3d-print-models/libraries/OpenSCAD_interesting_shapes/`
 - Installed library: `~/Documents/OpenSCAD/libraries/interesting-shapes/`
 - Follow that project's CLAUDE.md workflow: add module to `interesting_shapes.scad`, example file, rendered PNG, README docs.
 
