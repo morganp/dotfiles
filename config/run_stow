@@ -69,6 +69,14 @@ mkdir -p "$HOME/.codex"
 ./codex/install_config.sh || echo "run_stow: codex config not regenerated (see message above)" >&2
 link_with_backup "$HOME/dotfiles/config/shared/skillbook" "$HOME/.codex/skills"
 
+# Claude Code rewrites the "model" line in settings.json whenever /model is
+# used. This clean filter (see .gitattributes) normalises that line so the
+# switch never shows up as a change. Filters live in .git/config, so set it
+# here for every clone.
+git -C "$dotfiles_dir" config filter.claude-default-model.clean \
+  'sed -E "s/^(  \"model\": )\"[^\"]*\",\$/\\1\"sonnet\",/"'
+git -C "$dotfiles_dir" config filter.claude-default-model.smudge cat
+
 mkdir -p "$HOME/.claude"
 stow claude --dotfiles -t "$HOME/.claude"
 # settings.json is OS-specific and excluded from stow (see config/claude/.stow-local-ignore).

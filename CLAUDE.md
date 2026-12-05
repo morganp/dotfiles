@@ -5,6 +5,7 @@
 - All config lives under `config/`; `config/run_stow` (bash, idempotent) links it into place.
 - `XDG_CONFIG_HOME` is `config/`, so tools write runtime state there. Ignore it in `.gitignore`; track hand-written settings only.
 - App development does not belong here. Herdr mods and the fork live in `~/code/herdr-app`; this repo keeps Herdr config only.
+- The `model` line in `config/claude/settings.json` changes often and is hidden from git by a clean filter (`.gitattributes`, set up by `run_stow`). Do not commit or report it.
 - Secrets stay out of the repo: `~/.env`, `~/.config/codex/env`, `config.local.toml`.
 
 ## Skills
