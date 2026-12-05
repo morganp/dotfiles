@@ -1,41 +1,28 @@
 # Dotfiles Repo Instructions
 
-This file contains project-level instructions for maintaining this dotfiles repo.
+## Layout
 
-## Skills Layout
+- All config lives under `config/`; `config/run_stow` (bash, idempotent) links it into place.
+- `XDG_CONFIG_HOME` is `config/`, so tools write runtime state there. Ignore it in `.gitignore`; track hand-written settings only.
+- App development does not belong here. Herdr mods and the fork live in `~/code/herdr-app`; this repo keeps Herdr config only.
+- Secrets stay out of the repo: `~/.env`, `~/.config/codex/env`, `config.local.toml`.
 
-This repo uses `config/shared/skillbook` as the shared skills source for both
-Claude and Codex. The skillbook is a Git submodule that tracks its `main`
-branch.
+## Skills
 
-- `config/run_stow` updates the skillbook submodule and links the whole directory
-  to both `~/.claude/skills` and `~/.codex/skills`.
-- Put shared, repo-managed skills in the skillbook, not under
-  `config/claude/skills` or another tool-specific directory.
-- Local-only skills belong in `config/shared/skillbook/arm-*` or
-  `config/shared/skillbook/morgan-*`; the skillbook's
-  `.gitignore` excludes that naming pattern.
-- The skillbook's tracked `.system` directory contains shared Codex system
-  skills. Treat tool-generated changes there as changes inside the submodule;
-  do not silently discard or copy them into the parent repository.
-- Commit skill changes in the skillbook repository first, then commit the new
-  submodule pointer in this repository.
-- When changing the skills layout, update `README.md`, `config/claude/README.md`, and this file so the rules stay current.
+- `config/shared/skillbook` is a submodule tracking `main`, shared by Claude and Codex.
+- `run_stow` updates it and links it to `~/.claude/skills` and `~/.codex/skills`. Never create separate copies.
+- Shared skills go in the skillbook, not in a tool-specific directory.
+- Local-only skills: `arm-*` or `morgan-*` inside the skillbook (ignored there).
+- `.system` in the skillbook holds Codex system skills. Tool-generated changes there are submodule changes; do not discard or copy them out.
+- Commit in the skillbook first, then the submodule pointer here.
+- Layout changes: update `README.md`, `config/claude/README.md` and this file.
 
 ## Stow
 
-- Keep `config/run_stow` idempotent.
-- Keep the skillbook links pointing to
-  `$HOME/dotfiles/config/shared/skillbook`; do not create separate divergent
-  Claude and Codex copies.
-- Preserve existing local or tool-managed files unless the user explicitly
-  asks to replace or remove them. Codex's existing non-symlink skills directory
-  is backed up before the shared link is created.
+- Keep `run_stow` idempotent.
+- Preserve existing local or tool-managed files unless asked to replace them; back up before linking over a non-symlink.
 
-## Codex Configuration
+## Codex
 
-- After changing `config/codex/config.toml` or
-  `config/codex/config.local.toml`, run `config/codex/install_config.sh` to
-  regenerate the effective `~/.codex/config.toml`.
-- Restart Codex after regeneration when the changed setting is not reloaded by
-  the current session.
+- After editing `config/codex/config.toml` or `config.local.toml`, run `config/codex/install_config.sh`, then restart Codex if needed.
+- The script refuses to overwrite unmanaged edits. Do not force it without checking what `~/.codex/config.toml` is.

@@ -68,94 +68,98 @@ lines, leaving scrollback with only commands and their output. The prompt is
 initialised by `config/shell/dot-zprompt`, sourced from `~/.zshrc`.
 The Brewfile also installs Victor Mono Nerd Font for the prompt glyphs.
 
-Vim
--
-~/vimrc source dotfiles
+Layout
+------
 
-    so ~/dotfiles/config/vim/dot-vimrc_clean
+Everything lives under `config/`, one directory per tool. Submodules shared
+between tools live under `config/shared/`.
 
+`config/shell/dot-profile` points `XDG_CONFIG_HOME`, `XDG_DATA_HOME` and
+`XDG_STATE_HOME` at `config/`, `data/` and `state/` in this repository. Tools
+that honour XDG (tmux, Herdr, gh) read their config straight from here and also
+write runtime state here, so `.gitignore` keeps only the hand-written files.
 
-All configs live under `config/`. Stow targets operate from that directory.
-Submodules (e.g. skillbook) live under `config/shared/`.
+Secrets are never stored here. They stay in `~/.env`, `~/.config/codex/env`
+and `config/codex/config.local.toml` (ignored).
 
-The Rest can be linked with stow, and homebrew to manage packages
+Install
+-------
 
-Tmux
---
-
-Tmux uses the `$XDG_CONFIG_HOME` variable, which is set in config/shell/dot-profile
-
-    $XDG_CONFIG_HOME/tmux/tmux.conf
-
-Install the tmux plugin manager and all plugins declared in `tmux.conf`:
-
-    ~/dotfiles/config/tmux/install_plugins
-
-The installer is idempotent and is also run by `config/run_stow`.
-
-Packages (brew)
---
-
-Install homebrew
+Install Homebrew:
 
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-Install Brew packages (includes Stow)
+Install the packages (includes Stow):
 
     brew bundle install --file=~/dotfiles/config/brew/Brewfile
 
-The Rest
---
+Link the config:
 
-Link the remaining dot files using run_stow
+    ~/dotfiles/config/run_stow
 
-    cd ~/dotfiles/config
-    run_stow
+`run_stow` is idempotent. It:
 
-Example of run_stow:
+- stows `input`, `screen` and `ctags` into `~` (`dot-x` becomes `.x`)
+- stows `git`, `ghostty` and `karabiner` into `~/.config/<name>`, and
+  `starship` into `~/.config`
+- runs `config/tmux/install_plugins`
+- updates the skillbook submodule and links it to `~/.claude/skills` and
+  `~/.codex/skills`
+- runs `config/codex/install_config.sh`
+- stows `claude` into `~/.claude` and links `settings.json` (macOS or Linux
+  variant)
 
-    cd ~/dotfiles/config
-    stow git --dotfiles -t ~/
-    stow input --dotfiles -t ~/
-    stow screen --dotfiles -t ~/
+Not linked by `run_stow`: the shell files (sourced from hand-written
+`~/.zprofile` and `~/.zshrc`, see above), `vim` (sourced from `~/.vimrc`),
+and `tmux` and `herdr` (read through XDG).
 
-AI skills are managed as a submodule at `config/shared/skillbook`.
-`run_stow` initializes that submodule and creates `~/.codex/skills` and
-`~/.claude/skills` pointing there directly.
-    
+Vim
+---
 
+`~/.vimrc` sources the tracked config:
 
+    so ~/dotfiles/config/vim/dot-vimrc_clean
 
-
-Moving to a modern setup, copying structure from [ericsmacedo][em-dot].
-
-[em-dot]: https://github.com/ericsmacedo/dotfiles/tree/master
-
-
-
-
-
-features
-=========
-
-Shell (Bash & ZSH)
+Tmux
 ----
 
+Tmux reads `$XDG_CONFIG_HOME/tmux/tmux.conf`. Plugins are installed by
+`config/tmux/install_plugins`, which `run_stow` also runs.
+
+AI tools
+--------
+
+Skills for Claude and Codex are one submodule, `config/shared/skillbook`,
+tracking its `main` branch.
+
+Claude: `config/claude` holds the global `CLAUDE.md`, the status line script
+and the settings variants. See `config/claude/README.md`.
+
+Codex: `config/codex/install_config.sh` builds `~/.codex/config.toml` from
+`config.toml` plus the machine-local `config.local.toml`. It refuses to
+overwrite a target with unmanaged edits.
+
+Herdr
+-----
+
+`config/herdr/config.toml` configures the Herdr TUI. `config/herdr-app` holds
+the desktop app's hand-written settings, keys, layouts and themes;
+`~/.config/herdr-app` is a symlink to it. The app is the browser-pane fork,
+installed by the `herdr-app-browser` cask from the `morganp/tools` tap.
+
+Mods and the fork itself are developed in `~/code/herdr-app`, not here.
+
+Shell aliases (Bash and Zsh)
+----------------------------
+
     ls : file list with colour
-    ll : file list with permissions, human redable file sizes(K M G Bytes) & Colour
-    la : As ll with hidden files
-    lt : ls but using tree
-    .. Up a directory
+    ll : file list with permissions, human readable sizes
+    la : as ll, with hidden files
+    lt : one-level tree
+    .. : up a directory
 
-Screen
-------
+Inputrc: tab completion ignores case and includes hidden files.
 
-    Virtual tabs across the bottom of screen (in normal colours).
+Structure borrowed from [ericsmacedo][em-dot].
 
-Inputrc 
--------
-
-    Tab completion, not case sensitive.
-    Tab completion works with hidden files.
-
- 
+[em-dot]: https://github.com/ericsmacedo/dotfiles/tree/master
