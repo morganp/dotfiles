@@ -88,8 +88,6 @@ post_add_path ~/dotfiles/bin
 # Debian LXC tutorials put homebrew here
 pre_add_path /home/linuxbrew/.linuxbrew/bin
 
-# Using Rust and cargo package manager
-pre_add_path /home/morpri01/.cargo/bin
 
 
 # Debian/Ubuntu Claude install
