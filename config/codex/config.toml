@@ -87,6 +87,10 @@ wire_api = "responses"
 [mcp_servers.secondbrain]
 url = "https://vault-mcp.lizard-spock.co.uk/mcp"
 
+[mcp_servers.solidcraft]
+command = "/Applications/SolidCraft.app/Contents/MacOS/solidcraft-cli"
+args = ["mcp"]
+
 # Local machine-specific project trust entries belong in config.local.toml and
 # are appended to ~/.codex/config.toml by install_config.sh.
 [notice.model_migrations]
