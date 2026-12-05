@@ -7,3 +7,9 @@
 [user]
 	name = Morgan Prior
 	email = 36314+morganp@users.noreply.github.com
+[alias]
+	# Clear phantom "modified" entries: files whose content, after any clean
+	# filter, equals what is staged. A clean filter hides a line from diff and
+	# commit, but status still flags the file when its size changes. Files with
+	# a real change are left alone.
+	refresh-filtered = "!git ls-files -m | while IFS= read -r f; do [ -f \"$f\" ] || continue; [ \"$(git hash-object --path \"$f\" \"$f\")\" = \"$(git rev-parse \":$f\")\" ] && git add -- \"$f\" && echo \"refreshed $f\"; done; true"
