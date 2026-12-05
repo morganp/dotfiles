@@ -19,9 +19,6 @@
 [submodule "vim/bundle/matchit"]
 	path = vim/bundle/matchit
 	url = https://github.com/vim-scripts/vim-matchit.git
-[submodule "vim/bundle/projector"]
-	path = vim/bundle/projector
-	url = https://github.com/morganp/vim-projector.git
 [submodule "vim/bundle/perforce"]
 	path = vim/bundle/perforce
 	url = https://github.com/vim-scripts/perforce.git
