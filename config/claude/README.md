@@ -51,4 +51,4 @@ Custom two-line status bar displayed at the bottom of each session showing:
 - Context window usage (%), 5-hour token usage (%), 7-day token usage (%), session cost, elapsed time
 
 Usage bars are colour-coded: green < 70%, yellow 70-90%, red >= 90%.
-Token usage is fetched from the Anthropic API and cached for 5 minutes in `/tmp/claude-usage-cache.json`.
+Token usage is fetched from the Anthropic API and cached for 5 minutes in `${XDG_CACHE_HOME:-~/.cache}/claude-usage-cache.json`.

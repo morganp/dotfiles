@@ -48,34 +48,31 @@ post_add_path() {
   fi
 }
 
-# usage 
+# usage
 # $ check_env_var foobar
-function check_env_var()
-{
+# Prompts for an unset variable, exports it, and appends it to ~/.bashrc.
+check_env_var() {
+  local var="$1" value
+  case "$var" in
+    ''|[0-9]*|*[!A-Za-z0-9_]*)
+      echo "check_env_var: not a valid variable name: $var" >&2
+      return 1 ;;
+  esac
 
-  #VAR is then name of the variable to look for
-  VAR=$1
-  eval test=\${$VAR}
-
-  if [ "$test" == "" ]
-  then
-    echo "Enviroment Variable $VAR has not been set"
-    echo "  enter value then press return"
-    #CAPTURE='test'
-    read -e CAPTURE
-
-    # Set it now in the Enviroment
-    export $VAR=$CAPTURE
-
-    # Add to bashrc so will it be set next time
-    echo "export $VAR=$CAPTURE"  >> ~/.bashrc
-
-    #return $CAPTURE
-  else
-    echo "$VAR is set to $test"
-    #return $test
+  if [ -n "${!var:-}" ]; then
+    echo "$var is set to ${!var}"
+    return 0
   fi
 
+  echo "Environment variable $var has not been set"
+  echo "  enter value then press return"
+  read -r -e value
+
+  # Set it now in the environment
+  export "$var=$value"
+
+  # Add to bashrc so it is set next time; %q quotes the value safely
+  printf 'export %s=%q\n' "$var" "$value" >> ~/.bashrc
 }
 
 
@@ -102,8 +99,7 @@ export HISTSIZE=5000
 # Change max size of Core files
 ulimit -c 0
 
-# Ensure the umask is private even if you have a uid >99 and a
-# personal group as your primary gid
+# New files are readable by group and others, writable only by the owner.
 umask 0022
 
 

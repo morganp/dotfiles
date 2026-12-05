@@ -3,7 +3,13 @@
 #Load Sectrets in ~/.env
 #Like openAI key
 #OPENAI_API_KEY="xxxxx"
-[ -f ~/.env ] && source ~/.env 
+# Only source it when it is ours and closed to group and others; one `ls`.
+if [ -f ~/.env ]; then
+  case "$(ls -ldL ~/.env 2>/dev/null)" in
+    -???------*) [ -O ~/.env ] && . ~/.env ;;
+    *) echo "dot-profile: skipping ~/.env, it is readable by others. Run: chmod 600 ~/.env" >&2 ;;
+  esac
+fi
 
 # Ctags installed with brew: brew install universal-ctags
 # https://kulkarniamit.github.io/whatwhyhow/howto/use-vim-ctags.html
@@ -224,7 +230,8 @@ tdf() {
 }
 
 # Setting up icloud backup python script
-alias icloud-download="ICLOUD_EMAIL=morgan.prior@gmail.com /Users/morgan/Documents/Code/icloud-download/icloud-download.py"
+# ICLOUD_EMAIL comes from ~/.env.
+alias icloud-download='ICLOUD_EMAIL="${ICLOUD_EMAIL:?set ICLOUD_EMAIL in ~/.env}" "$HOME/Documents/Code/icloud-download/icloud-download.py"'
 
 
 #http://stackoverflow.com/questions/394230/detect-os-from-a-bash-script

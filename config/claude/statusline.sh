@@ -31,7 +31,10 @@ BRANCH=""
   BRANCH=" | 🌿 $(git -C "$DIR" branch --show-current 2>/dev/null)"
 
 # --- Real usage from Anthropic API (cached 5 min) ---
-USAGE_CACHE="/tmp/claude-usage-cache.json"
+# Per-user cache dir, not shared /tmp, so no other user can pre-create the file.
+USAGE_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}"
+mkdir -p "$USAGE_CACHE_DIR"
+USAGE_CACHE="$USAGE_CACHE_DIR/claude-usage-cache.json"
 WIN_PCT=0; WEEK_PCT=0
 
 NOW_S=$(date +%s)

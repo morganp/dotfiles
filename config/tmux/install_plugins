@@ -14,7 +14,8 @@ if [[ ! -x "$tpm_dir/tpm" ]]; then
         printf 'TPM exists but is incomplete: %s\n' "$tpm_dir" >&2
         exit 1
     fi
-    git clone https://github.com/tmux-plugins/tpm "$tpm_dir"
+    # Pinned to a release tag; bump on purpose.
+    git clone --depth 1 --branch v3.1.0 https://github.com/tmux-plugins/tpm "$tpm_dir"
 fi
 
 # TPM discovers plugin declarations through the XDG tmux config. Pin both

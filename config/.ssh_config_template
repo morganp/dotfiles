@@ -2,11 +2,13 @@ Host phillip
 HostName foobar.net
 Port 8927
 User lee
-IdentityFile ~/.ssh/id_rsa.pub
+IdentityFile ~/.ssh/id_ed25519
+IdentitiesOnly yes
 
 Host injekt
 HostName injekt.net
 Port 2322
 User injekt
-IdentityFile ~/.ssh/id_rsa.pub
+IdentityFile ~/.ssh/id_ed25519
+IdentitiesOnly yes
 
