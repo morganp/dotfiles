@@ -80,11 +80,13 @@ alias h='history'
 _dotfiles_in_herdr() {
   [ -n "${HERDR_ENV:-}${HERDR_PANE_ID:-}" ] && return 0
   [ "${TERM_PROGRAM:-}" = "herdr" ] && return 0
+  [ -n "${HC_TERMINAL_ID:-}${HC_TERMINAL_SOCKET:-}" ] && return 0
   [ -r /proc/self/stat ] || return 1
   local pid=$$ name
   while [ "${pid:-0}" -gt 1 ]; do
     read -r name < "/proc/$pid/comm" 2>/dev/null || return 1
-    [ "$name" = "herdr" ] && return 0
+    # herdr-core hosts the GUI app's panes, so its shells have no herdr ancestor.
+    case "$name" in herdr|herdr-core) return 0 ;; esac
     pid="$(awk '{print $4}' "/proc/$pid/stat" 2>/dev/null)"
   done
   return 1
