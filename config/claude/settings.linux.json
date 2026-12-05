@@ -17,8 +17,8 @@
     }
   },
   "tui": "fullscreen",
-  "agentPushNotifEnabled": true,
   "remoteControlAtStartup": true,
+  "agentPushNotifEnabled": true,
   "autoMode": {
     "soft_deny": [
       "$defaults",
