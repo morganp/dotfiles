@@ -90,3 +90,10 @@ fi
 link_with_backup "$HOME/dotfiles/config/claude/settings-qwen.json" "$HOME/.claude/settings-qwen.json"
 link_with_backup "$HOME/dotfiles/config/claude/settings-qwen3.json" "$HOME/.claude/settings-qwen3.json"
 link_with_backup "$HOME/dotfiles/config/shared/skillbook" "$HOME/.claude/skills"
+
+# GUI apps (Herdr via Finder/Dock) skip the shell profile, so set the XDG
+# variables for the login session with a LaunchAgent.
+if [[ "$(uname)" == "Darwin" ]]; then
+  mkdir -p "$HOME/Library/LaunchAgents"
+  link_with_backup "$HOME/dotfiles/config/launchd/com.morgan.xdgenv.plist" "$HOME/Library/LaunchAgents/com.morgan.xdgenv.plist"
+fi
