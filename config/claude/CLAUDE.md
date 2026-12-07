@@ -20,3 +20,6 @@ Persist project todos to `todo.md` (or existing `TODO.md` / `TASKS.md`) in the p
 
 ## Version control
 Tag releases and 3D models with Semantic Versioning 2.0.0 (https://semver.org).
+
+## Rust GUI
+Use egui/eframe as the default toolkit for new Rust desktop apps (viewers, analysis tools). Use GPUI only for Herdr itself or its mods. Do not propose other toolkits unless asked.
